@@ -27,7 +27,11 @@ namespace MotionArcade.Core
         private void Awake()
         {
             cam = GetComponent<Camera>();
-            cam.stereoTargetEye = StereoTargetEyeMask.None;   // מצייר רק למסך המחשב, לא לקסדה
+            // מצייר רק למסך המחשב, לא לקסדה. ב-URP מה שקובע זה allowXRRendering (stereoTargetEye לבד לא מספיק):
+            // כשזה נשאר דלוק, המצלמה המוחלקת צוירה לתוך הקסדה מעל התמונה האמיתית, וגיא קיבל סחרחורת (2026-11-24),
+            // והחלון במחשב הראה את המראה הרגילה של הקסדה (עין אחת, חתוכה)
+            cam.stereoTargetEye = StereoTargetEyeMask.None;
+            if (TryGetComponent(out UnityEngine.Rendering.Universal.UniversalAdditionalCameraData data)) data.allowXRRendering = false;
             if (head == null && Camera.main != null) head = Camera.main.transform;
         }
 

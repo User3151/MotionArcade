@@ -50,6 +50,10 @@ namespace MotionArcade.Tests
                 Assert.That(main, Is.Not.Null); Assert.That(main.CompareTag("MainCamera"), Is.True, "follows the headset camera");
                 Assert.That(spec.CompareTag("MainCamera"), Is.False, "Camera.main stays the headset (panels face the head)");
                 Assert.That(cam.stereoTargetEye, Is.EqualTo(StereoTargetEyeMask.None), "not drawn into the headset");
+                // גיא קיבל סחרחורת: ב-URP רק allowXRRendering מונע מהמצלמה להצטייר לתוך הקסדה
+                var data = spec.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>();
+                Assert.That(data, Is.Not.Null);
+                Assert.That(data.allowXRRendering, Is.False, "the smoothed camera must never draw into the headset");
                 Assert.That(cam.depth, Is.GreaterThan(main.depth), "drawn after the headset mirror, so the window shows it");
                 Assert.That(spec.GetComponent<AudioListener>(), Is.Null, "sound stays with the head");
                 Assert.That(cam.nearClipPlane, Is.LessThanOrEqualTo(0.05f), "sees the black fade sphere and the hands");
