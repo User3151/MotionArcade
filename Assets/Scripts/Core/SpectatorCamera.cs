@@ -13,7 +13,7 @@ namespace MotionArcade.Core
     public class SpectatorCamera : MonoBehaviour
     {
         [SerializeField] private Transform head;                  // המצלמה של הקסדה
-        [SerializeField] private float horizontalFov = 100f;      // רוחב שדה הראייה בסרטון, במעלות
+        [SerializeField] private float horizontalFov = 90f;       // רוחב שדה הראייה בסרטון, במעלות
         [SerializeField] private float positionSmoothTime = 0.08f;
         [SerializeField] private float rotationSharpness = 7f;    // כמה מהר הסיבוב משיג את הראש. גבוה = פחות החלקה
         [SerializeField] private bool levelHorizon = true;        // הטיה של הראש לצד לא מטה את כל הסרטון

@@ -31187,7 +31187,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: MotionArcade::MotionArcade.Core.SpectatorCamera
   head: {fileID: 1393833531}
-  horizontalFov: 100
+  horizontalFov: 90
   positionSmoothTime: 0.08
   rotationSharpness: 7
   levelHorizon: 1
