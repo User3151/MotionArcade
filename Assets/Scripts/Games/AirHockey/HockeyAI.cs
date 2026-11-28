@@ -7,7 +7,11 @@ namespace MotionArcade.Games.AirHockey
     // הרובוט ביריב. רואה את הפאק באיחור (זמן תגובה), שוגה קצת בניחוש, ומוגבל במהירות:
     // שלושת אלה הם כל ההבדל בין הרמות. בכל רגע הוא בוחר אחד משלושה:
     // - הגנה: הפאק בא אליו → זז לנקודה שבה הפאק יחצה את קו ההגנה שלו (עם קפיצות מהדפנות).
-    // - התקפה: הפאק בחצי שלו (גם בתנועה) → מנחש איפה יפגוש אותו, נכנס מאחוריו ומכה לשער שלך (לפעמים דרך הדופן).
+    // - התקפה: הפאק בחצי שלו (גם בתנועה) → מנחש איפה יפגוש אותו, נכנס מאחוריו ומכה לשער שלך.
+    //   איזו מכה (גיא, 2026-11-28: "לא יריב מאתגר"; לפי EA Air Hockey ו-Robot Air Hockey Challenge): מדמה מראש מכות
+    //   ישר לשער ודרך הדפנות מול המקום שבו המחבט שלך עומד (HockeyShots), ובוחר את הכי קשה לעצירה. הרמות נבדלות
+    //   גם בכמה מכות הוא בודק, בתנופה (עוצמה) ובדיוק. לפעמים מחכה רגע מאחורי פאק עומד, כדי שלא יהיה אפשר לנחש מתי.
+    //   המכה מכוונת אל נקודת המגע C (ולא אל מרכז הפאק), עם תיקון למהירות של הפאק: סטייה של חצי מעלה בממוצע ב-Hard.
     // - בית: הפאק אצלך → חוזר מול השער שלו, קצת לצד של הפאק.
     // הוא לעולם לא עובר את קו האמצע ולא נוגע בדפנות.
     // התנועה כמו של יד (גיא, 2026-11-07: "זז ממש מהר, לא טבעי, ואפילו ב-Hard מכניס לעצמו גולים"):
@@ -26,19 +30,28 @@ namespace MotionArcade.Games.AirHockey
             public float Error;           // מטרים של טעות בניחוש נקודת החסימה
             public float StrikeSpeed;     // מהירות המכה בהתקפה
             public float DefenseDepth;    // המרחק של קו ההגנה מהשער
-            public float BankChance;      // כמה מההתקפות דרך הדופן
+            // התקפה (גיא, 2026-11-28: "לא יריב מאתגר"): בחירת מכה מתוך מכות מדומות (HockeyShots)
+            public float WindUp;          // מטרים של תנופה מאחורי הפאק: יותר = מכה חזקה יותר
+            public float AimNoise;        // מעלות של טעות בכיוון המכה
+            public int Candidates;        // כמה מכות אפשריות הוא בודק בכל פעם
+            public bool Banks;            // מכיר מכות דרך הדופן
+            public float HoldMax;         // לפעמים מחכה מאחורי פאק עומד עד כמה שניות לפני המכה (קשה לנחש מתי)
+            public float AimTolerance;    // מעלות: הטעות שהוא מצפה לה בביצוע. מכות שנכנסות גם איתה עדיפות (HockeyShots.EvaluateRobust)
 
             public static Settings For(HockeyDifficulty level)
             {
                 switch (level)
                 {
                     case HockeyDifficulty.Easy:
-                        return new Settings { MaxSpeed = 1.35f, Accel = 6.5f, StrikeSpeed = 2.2f, StrikeAccel = 13f, Reaction = 0.25f, Error = 0.11f, DefenseDepth = 0.22f, BankChance = 0.05f, Hesitation = 0.2f };
+                        return new Settings { MaxSpeed = 1.35f, Accel = 6.5f, StrikeSpeed = 2.2f, StrikeAccel = 13f, Reaction = 0.25f, Error = 0.11f, DefenseDepth = 0.22f, Hesitation = 0.2f,
+                            WindUp = 0.06f, AimNoise = 6f, Candidates = 3, Banks = false, HoldMax = 0f, AimTolerance = 6f };
                     case HockeyDifficulty.Hard:
                         // גיא: ב-Hard הוא קרא כל מכה ולא היה סיכוי להבקיע, ואחר כך: מהיר מדי ולא טבעי
-                        return new Settings { MaxSpeed = 2.8f, Accel = 16f, StrikeSpeed = 3.9f, StrikeAccel = 28f, Reaction = 0.09f, Error = 0.04f, DefenseDepth = 0.28f, BankChance = 0.35f, Hesitation = 0.04f };
+                        return new Settings { MaxSpeed = 2.8f, Accel = 16f, StrikeSpeed = 3.9f, StrikeAccel = 28f, Reaction = 0.09f, Error = 0.04f, DefenseDepth = 0.28f, Hesitation = 0.04f,
+                            WindUp = 0.16f, AimNoise = 1f, Candidates = HockeyShots.Count, Banks = true, HoldMax = 0.35f, AimTolerance = 2f };
                     default:
-                        return new Settings { MaxSpeed = 2.0f, Accel = 10.5f, StrikeSpeed = 3.0f, StrikeAccel = 20f, Reaction = 0.14f, Error = 0.06f, DefenseDepth = 0.25f, BankChance = 0.2f, Hesitation = 0.1f };
+                        return new Settings { MaxSpeed = 2.0f, Accel = 10.5f, StrikeSpeed = 3.0f, StrikeAccel = 20f, Reaction = 0.14f, Error = 0.06f, DefenseDepth = 0.25f, Hesitation = 0.1f,
+                            WindUp = 0.11f, AimNoise = 3f, Candidates = 6, Banks = true, HoldMax = 0.2f, AimTolerance = 3f };
                 }
             }
         }
@@ -54,8 +67,13 @@ namespace MotionArcade.Games.AirHockey
         private Settings settings;
         private readonly System.Random random;
         private float error;
-        private float aimX;
-        private float bank;
+        private Vector2 aim;          // לאן המכה (נקודה על קו השער שלך, או תמונת המראה שלה מעבר לדופן)
+        private int aimIndex = -1;
+        private float aimNoise;
+        private float replan;
+        private float hold;
+        private float shotScore;
+        private Vector2 strikeFrom;   // עמדת המכה האחרונה (מאחורי הפאק)
         private bool striking;
         private float attackTime;
         private float strikeTime;
@@ -96,6 +114,10 @@ namespace MotionArcade.Games.AirHockey
         // צעד אחד: מה שהרובוט "רואה" עכשיו נכנס להיסטוריה, והוא פועל לפי מה שראה לפני Reaction שניות.
         // מחזיר את המיקום החדש של המחבט שלו.
         public Vector2 Step(Vector2 mallet, Vector2 puck, Vector2 puckVelocity, bool puckInPlay, float dt, in HockeyRink rink)
+            => Step(mallet, puck, puckVelocity, puckInPlay, dt, rink, new Vector2(0f, -rink.HalfLength + 0.2f));
+
+        // player = המחבט של השחקן (במרחב המשטח): לאן לא לכוון
+        public Vector2 Step(Vector2 mallet, Vector2 puck, Vector2 puckVelocity, bool puckInPlay, float dt, in HockeyRink rink, Vector2 player)
         {
             clock += dt;
             head = (head + 1) % History;
@@ -140,7 +162,11 @@ namespace MotionArcade.Games.AirHockey
                 Vector2 q = now;
                 for (int i = 0; i < 3; i++)
                 {
-                    float reach = (Behind(q, contact) - mallet).magnitude / Mathf.Max(0.1f, settings.MaxSpeed * 0.8f) + 0.1f;
+                    // בדרך: הזמן עד שיגיע מאחורי הפאק. בעמדה ובמכה: הזמן עד המגע עצמו (קצר בהרבה). קודם גם המכה כוונה
+                    // אל המקום שבו הפאק יהיה בעוד 0.3 ש', ופאק שזז נפגע בצד הלא נכון
+                    float reach = striking || (mallet - strikeFrom).magnitude < 0.12f
+                        ? Mathf.Max(0f, (q - mallet).magnitude - contact) / Mathf.Max(1f, settings.StrikeSpeed * 0.6f)
+                        : (Behind(q, contact) - mallet).magnitude / Mathf.Max(0.1f, settings.MaxSpeed * 0.8f) + 0.1f;
                     q = HockeyPhysics.PredictPosition(now, v, Mathf.Min(reach, 0.8f), rink);
                 }
                 if (hesitate > 0f && !striking)
@@ -156,8 +182,18 @@ namespace MotionArcade.Games.AirHockey
                 }
                 else
                 {
-                    Vector2 dir = (Aim(rink) - q).normalized;
-                    Vector2 behind = q - dir * (contact + 0.05f);
+                    // בוחר (ומעדכן כל 0.12 ש', עד שהוא מכה) את המכה הכי קשה לעצירה לפי איפה שאתה עומד עכשיו
+                    replan -= dt;
+                    // כשהוא כבר כמעט בעמדה, התוכנית קפואה: אחרת הוא רודף אחרי נקודה שזזה כל פעם שאתה זז
+                    if (!striking && replan <= 0f && (aimIndex < 0 || (mallet - strikeFrom).magnitude > 0.12f)) { Plan(q, player, rink); replan = 0.12f; }
+                    Vector2 dir = Rotate((aim - q).normalized, aimNoise);
+                    // פאק שזז מוסיף את המהירות שלו למכה (פאק שגולש הצידה ב-0.25 מ'/ש' עיקם מכה ב-20°): מכים בזווית שהסכום שלה יוצא בכיוון הנכון
+                    float shotSpeed = HockeyShots.ShotSpeed(settings.WindUp, settings.StrikeSpeed, settings.StrikeAccel, rink);
+                    dir = (dir * shotSpeed - v).normalized;
+                    // תנופה: נכנס רחוק יותר מאחורי הפאק כדי להאיץ לאורך הדרך (כמה שיש מקום עד הדופן)
+                    float back = Mathf.Clamp(HockeyShots.BackRoom(q, dir, rink) - contact - 0.01f, 0.03f, settings.WindUp);
+                    Vector2 behind = q - dir * (contact + back);
+                    strikeFrom = behind;
                     // המחבט לפני הפאק (בין הפאק לקו האמצע): עוקף מהצד, כדי לא לדחוף אותו לשער של עצמו
                     if (!striking && mallet.y < q.y - 0.02f && Mathf.Abs(mallet.x - q.x) < contact + 0.02f)
                     {
@@ -167,12 +203,27 @@ namespace MotionArcade.Games.AirHockey
                     }
                     // מכה רק כשהוא באמת מאחורי הפאק ביחס לכיוון המכה; אחרת המכה יוצאת לצד (או לשער שלו)
                     Vector2 line = q - mallet;
-                    bool lined = line.sqrMagnitude > 1e-6f && Vector2.Dot(line.normalized, dir) > 0.7f;
-                    if (!striking && (mallet - behind).magnitude < 0.09f && lined) { striking = true; strikeTime = 0f; }
-                    if (striking)
+                    // נקודת המגע C: איפה מרכז המחבט צריך להיות כשהוא נוגע בפאק כדי שהפאק ייצא בכיוון dir.
+                    // מסלול ישר אל C, מכל כיוון שמאחורי הפאק, נוגע בפאק בדיוק ב-C (C על מעגל המגע, והמסלול נכנס אליו שם).
+                    // אז במכה הוא מכוון כל צעד אל C, והזווית שבה הוא מגיע לא משנה את כיוון המכה.
+                    // (קודם הוא מכה ישר אל מרכז הפאק, וכל סטייה של הקו יצאה במכה: בממוצע 7°, ושתי שלישים מהמכות פספסו)
+                    Vector2 touch = q - dir * contact;
+                    Vector2 toTouch = touch - mallet;
+                    // ולא מחליק הצידה: התנופה של יד מעקמת את המסלול, והוא מחטיא את C
+                    float slide = toTouch.sqrMagnitude > 1e-6f ? Mathf.Abs(velocity.x * toTouch.y - velocity.y * toTouch.x) / toTouch.magnitude : 0f;
+                    bool lined = toTouch.magnitude > 0.02f && Vector2.Angle(toTouch, dir) < 25f && slide < 0.25f;
+                    bool holding = false;
+                    if (!striking && (mallet - behind).magnitude < 0.09f && lined)
                     {
-                        // דרך הפאק, בקו מהמחבט אליו (קרוב לכיוון המכה, כי התחיל מאחוריו)
-                        target = q + (line.sqrMagnitude > 1e-6f ? line.normalized : dir) * 0.15f;
+                        // לפעמים מחכה רגע מאחורי פאק עומד: אי אפשר לדעת מתי תגיע המכה, ובינתיים הוא ממשיך לבחור לאן
+                        if (hold > 0f && v.magnitude < 0.35f) { hold -= dt; holding = true; }
+                        else { striking = true; strikeTime = 0f; }
+                    }
+                    if (holding) target = behind;
+                    else if (striking)
+                    {
+                        // אל נקודת המגע ודרכה, בקו ישר מהמקום שלו עכשיו
+                        target = toTouch.sqrMagnitude > 1e-6f ? touch + toTouch.normalized * 0.15f : q + dir * 0.15f;
                         strikeTime += dt;
                         // המכה נגמרה (הגיע ליעד, חצי שנייה עברה, הפאק כבר בדרך אליך, או שהפאק זז והוא כבר לא מאחוריו): מתחיל מחדש
                         bool lost = line.sqrMagnitude > 1e-6f && Vector2.Dot(line.normalized, dir) < 0.3f;
@@ -188,7 +239,20 @@ namespace MotionArcade.Games.AirHockey
                         target = (mallet - beside).magnitude > 0.04f ? beside : new Vector2(q.x - side * 0.2f, q.y);
                         if (attackTime > 3f) attackTime = 0f;
                     }
-                    else { target = behind; approach = true; }
+                    else
+                    {
+                        target = behind;
+                        approach = (mallet - behind).magnitude > 0.15f;   // בלי בלימה רק בדרך; ב-15 הס"מ האחרונים בולם, אחרת עובר את העמדה ומתנדנד סביבה
+                        // הדרך הישרה לעמדת המכה עוברת דרך הפאק: קודם עוקף אותו מהצד (קודם הוא נגע בו בדרך והזיז אותו)
+                        if (Vector2.Dot(q - mallet, dir) < contact && SegmentDistance(mallet, behind, q) < contact + 0.02f)
+                        {
+                            Vector2 n = new Vector2(-dir.y, dir.x);
+                            if (Vector2.Dot(mallet - q, n) < 0f) n = -n;
+                            Vector2 around = q + n * (contact + 0.06f) - dir * (contact * 0.5f);
+                            if ((Clamp(around, rink) - around).sqrMagnitude > 1e-6f) around = q - n * (contact + 0.06f) - dir * (contact * 0.5f);
+                            target = around;
+                        }
+                    }
                 }
             }
             else if (v.y > 0.05f)
@@ -285,18 +349,55 @@ namespace MotionArcade.Games.AirHockey
             striking = false;
             attackTime = 0f;
             hesitate = settings.Hesitation * Range(0.6f, 1.4f);
-            // לאן לכוון: לשער, ולפעמים (ברמות הגבוהות) דרך הדופן
-            aimX = Range(-0.6f, 0.6f) * rink.GoalHalfWidth;
-            bank = Range(0f, 1f) < settings.BankChance ? (Range(0f, 1f) < 0.5f ? -1f : 1f) : 0f;
+            aimIndex = -1;
+            replan = 0f;
+            hold = settings.HoldMax > 0f && Range(0f, 1f) < 0.5f ? Range(0.1f, settings.HoldMax) : 0f;
         }
 
-        private Vector2 Aim(in HockeyRink rink)
+        // בודק מכות אפשריות (Hard: את כולן; Normal/Easy: כמה אקראיות, Easy רק ישר לשער) ובוחר את הכי טובה.
+        // מחליף מכה שכבר בחר רק אם החדשה טובה ממנה בבירור, כדי לא לקפוץ מצד לצד מאחורי הפאק
+        private void Plan(Vector2 point, Vector2 player, in HockeyRink rink)
         {
-            if (bank == 0f) return new Vector2(aimX, -rink.HalfLength);
-            // מכה דרך הדופן = לכוון לתמונת המראה של השער מעבר לדופן
-            float wall = rink.HalfWidth - rink.PuckRadius;
-            return new Vector2(bank * 2f * wall - aimX, -rink.HalfLength);
+            float speed = HockeyShots.ShotSpeed(settings.WindUp, settings.StrikeSpeed, settings.StrikeAccel, rink);
+            int pool = settings.Banks ? HockeyShots.Count : HockeyShots.Direct;
+            int best = -1;
+            float bestScore = float.NegativeInfinity;
+            for (int k = 0; k < settings.Candidates; k++)
+            {
+                int index = settings.Candidates >= pool ? k : random.Next(pool);
+                if (index >= pool) break;
+                var o = HockeyShots.EvaluateRobust(point, HockeyShots.AimPoint(index, rink), speed, player, settings.AimTolerance, rink);
+                if (o.Valid && o.Score > bestScore) { bestScore = o.Score; best = index; }
+            }
+            float current = float.NegativeInfinity;
+            if (aimIndex >= 0)
+            {
+                var o = HockeyShots.EvaluateRobust(point, HockeyShots.AimPoint(aimIndex, rink), speed, player, settings.AimTolerance, rink);
+                if (o.Valid) current = o.Score;
+            }
+            if (best >= 0 && (aimIndex < 0 || bestScore > current + 0.35f))
+            {
+                aimIndex = best;
+                current = bestScore;
+                aimNoise = Range(-1f, 1f) * settings.AimNoise;
+            }
+            if (aimIndex < 0) { aimIndex = 2; aimNoise = 0f; }   // אין מכה טובה: ישר לאמצע השער
+            aim = HockeyShots.AimPoint(aimIndex, rink);
+            shotScore = current;
         }
+
+        // המרחק של הנקודה c מהקטע a-b
+        public static float SegmentDistance(Vector2 a, Vector2 b, Vector2 c)
+        {
+            Vector2 ab = b - a;
+            float t = ab.sqrMagnitude > 1e-8f ? Mathf.Clamp01(Vector2.Dot(c - a, ab) / ab.sqrMagnitude) : 0f;
+            return (a + ab * t - c).magnitude;
+        }
+
+        private static Vector2 Rotate(Vector2 v, float degrees) => HockeyShots.Rotate(v, degrees);
+
+        public int AimIndex => aimIndex;
+        public float ShotScore => shotScore;
 
         private static Vector2 Behind(Vector2 q, float contact) => q + new Vector2(0f, contact + 0.05f);
 

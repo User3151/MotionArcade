@@ -54,8 +54,8 @@ namespace MotionArcade.Games.AirHockey
         private static readonly string[] LevelInfo =
         {
             "A slow robot that reacts late.\nGood for learning the game.",
-            "A fair match. The robot defends\nand attacks at a medium pace.",
-            "A fast robot that also banks shots\noff the walls. Aim for the corners.",
+            "A fair match. The robot aims\naway from your mallet.",
+            "A fast robot that shoots where you\nare not, often off the walls.",
         };
         private static readonly string[] RuleTexts = { "FIRST TO 7  •  EASY", "FIRST TO 7  •  NORMAL", "FIRST TO 7  •  HARD" };
 
@@ -247,7 +247,7 @@ namespace MotionArcade.Games.AirHockey
             if (Phase == RoundPhase.Countdown) return;   // הפאק והרובוט מחכים ל-GO
 
             Vector2 opponentFrom = opponentPosition;
-            opponentPosition = ai.Step(opponentPosition, puckPosition, puckVelocity, puckInPlay, dt, rink);
+            opponentPosition = ai.Step(opponentPosition, puckPosition, puckVelocity, puckInPlay, dt, rink, playerPosition);
 
             if (!puckInPlay)
             {
