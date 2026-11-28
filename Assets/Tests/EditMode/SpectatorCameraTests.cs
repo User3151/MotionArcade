@@ -23,6 +23,20 @@ namespace MotionArcade.Tests
         }
 
         [Test]
+        public void Projection_ShowsMoreBelowTheGaze_AtTheSameWidth()
+        {
+            // גיא לא ראה את היד עם המחבט בהוקי האוויר: המסגרת יורדת, הרוחב והזום לא משתנים
+            Matrix4x4 plain = SpectatorCamera.Projection(90f, 16f / 9f, 0f, 0.01f, 100f);
+            Matrix4x4 lowered = SpectatorCamera.Projection(90f, 16f / 9f, 0.25f, 0.01f, 100f);
+            float Angle(Matrix4x4 m, float ndcY) => Mathf.Atan((ndcY + m.m12) / m.m11) * Mathf.Rad2Deg;   // זווית המבט בקצה המסגרת
+            Assert.That(plain.m00, Is.EqualTo(lowered.m00).Within(1e-5f), "same horizontal field of view");
+            Assert.That(plain.m11, Is.EqualTo(lowered.m11).Within(1e-5f), "same zoom");
+            Assert.That(Angle(plain, -1f), Is.EqualTo(-Angle(plain, 1f)).Within(0.01f), "no shift: centred on the gaze");
+            Assert.That(Angle(lowered, -1f), Is.LessThan(Angle(plain, -1f) - 4f), "sees at least 4 degrees further down");
+            Assert.That(Angle(lowered, 1f), Is.LessThan(Angle(plain, 1f)), "and a little less above");
+        }
+
+        [Test]
         public void Follow_IsTheSameAtAnyFrameRate()
         {
             // שני פריימים של 90Hz = פריים אחד של 45Hz

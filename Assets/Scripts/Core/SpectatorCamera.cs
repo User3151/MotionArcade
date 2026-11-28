@@ -18,6 +18,9 @@ namespace MotionArcade.Core
         [SerializeField] private float rotationSharpness = 7f;    // כמה מהר הסיבוב משיג את הראש. גבוה = פחות החלקה
         [SerializeField] private bool levelHorizon = true;        // הטיה של הראש לצד לא מטה את כל הסרטון
         [SerializeField] private float snapDistance = 1f;         // קפיצה גדולה מזה (טלפורט, כניסה לאולם) לא מוחלקת
+        // "בהוקי האוויר המצלמה לא קלטה את היד שמחזיקה את המחבט" (גיא, 2026-11-28): הידיים מתחת לקו המבט.
+        // מוריד את המסגרת (lens shift) בחלק מחצי הגובה: רואים יותר למטה ופחות תקרה, באותו זום ובלי להטות את התמונה
+        [SerializeField, Range(0f, 0.6f)] private float frameLower = 0.25f;
 
         private Camera cam;
         private Vector3 velocity;
@@ -37,12 +40,27 @@ namespace MotionArcade.Core
 
         private void OnEnable() => Snap();
 
+        private void OnDisable()
+        {
+            if (cam != null) cam.ResetProjectionMatrix();
+        }
+
+        // פרספקטיבה רגילה ברוחב horizontalFov, אבל המרכז של התמונה מעל קו המבט: lower = כמה מחצי הגובה עובר מלמעלה למטה
+        public static Matrix4x4 Projection(float horizontalFov, float aspect, float lower, float near, float far)
+        {
+            float tanH = Mathf.Tan(horizontalFov * 0.5f * Mathf.Deg2Rad);
+            float tanV = tanH / aspect;
+            float shift = tanV * lower;
+            return Matrix4x4.Frustum(-tanH * near, tanH * near, (-tanV - shift) * near, (tanV - shift) * near, near, far);
+        }
+
         private void LateUpdate()
         {
             if (head == null) return;
 
             // Unity מגדיר זווית ראייה אנכית. מחשבים אותה מהרוחב שרוצים ומהיחס של המסך (חלון בגודל אחר = אותו רוחב)
             cam.fieldOfView = Camera.HorizontalToVerticalFieldOfView(horizontalFov, cam.aspect);
+            cam.projectionMatrix = Projection(horizontalFov, cam.aspect, frameLower, cam.nearClipPlane, cam.farClipPlane);
 
             float dt = Time.unscaledDeltaTime;
             if (dt <= 0f || (head.position - transform.position).sqrMagnitude > snapDistance * snapDistance)
