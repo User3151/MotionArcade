@@ -10,9 +10,9 @@ Walk around a neon arcade hall and play five full-body machines: basketball, dar
 
 | | |
 |---|---|
-| ![Basketball: a ball dropping into the hoop](docs/media/basketball.jpg) | ![Darts: Around the Clock, three darts in 1, 2 and 3](docs/media/darts.jpg) |
-| ![Whack-a-mole: two rows of holes, a red mole among the brown ones](docs/media/whack.jpg) | ![Buzz wire: the ring around the wire on the Full reach track](docs/media/buzzwire.jpg) |
-| ![Air hockey against the robot](docs/media/airhockey.jpg) | ![The welcome screen](docs/media/welcome.jpg) |
+| ![Entering the hall from the welcome screen and walking past the games](docs/media/arcade.gif) | ![Air hockey against the robot](docs/media/airhockey.gif) |
+| ![Whack-a-mole: two hammers, a +1 for each mole hit](docs/media/whack.gif) | ![Buzz wire: guiding the ring along the wire](docs/media/buzzwire.gif) |
+| ![Darts: throwing at the board](docs/media/darts.gif) | ![Basketball: a ball dropping into the hoop](docs/media/basketball.jpg) |
 
 ---
 
