@@ -4,7 +4,9 @@
 
 Walk around a neon arcade hall and play five full-body machines: basketball, darts, whack-a-mole, buzz wire and air hockey against a robot. Every game is played with real arm movement: throwing, reaching high and low, crossing the body and keeping a steady hand.
 
-![The arcade hall from the entrance: the five games, the blue play circles and the machines along the walls](docs/media/hall_start.jpg)
+[![The arcade hall from the entrance: the five games, the blue play circles and the machines along the walls](docs/media/hall_start.jpg)](https://youtu.be/sX35RC-0hFA)
+
+▶ **[Watch the showcase](https://youtu.be/sX35RC-0hFA)**
 
 | | |
 |---|---|
@@ -34,7 +36,7 @@ Walk around a neon arcade hall and play five full-body machines: basketball, dar
 - **Release speed from the hand, not an average.** XRI's default throw averages the last 0.25 s, which released balls at about half the real speed. `ControllerThrow` fits lines over 30 ms windows of the controller's last 0.1 s and uses the hand's peak speed. It was tuned from a throw recorder (`Diagnostics/ThrowRecorder`) that logged every test throw to CSV: object, controller and device velocity, release timing, and where the throw would have crossed the rim or the board.
 - **Basketball.** The rim is a torus collider on a spring, the net is a Verlet cloth that reacts to the ball, and a basket counts when the ball's centre crosses the rim plane downward inside the ring. Touching the rim or the board is tracked per throw, which is what separates a swish from a basket. A light aim assist bends the throw toward the hoop while keeping its arc.
 - **Darts.** The board uses regulation ring sizes and segment order. In flight the dart turns to face its velocity, a ray one step ahead of the tip finds the board, and it sticks only within an angle and speed limit; otherwise it bounces off.
-- **Air hockey.** The table runs its own 2D physics in substeps, so a fast puck still hits the mallets instead of passing through them. The robot moves an acceleration-limited "hand", predicts where the puck is going, defends its goal and strikes only when it is lined up. The three levels differ in reaction time, accuracy and speed.
+- **Air hockey.** The table runs its own 2D physics in substeps, so a fast puck still hits the mallets instead of passing through them. The robot moves an acceleration-limited "hand" and predicts where the puck is going. Before each strike it simulates up to 15 shots (straight, and off either wall) with the same physics against where your mallet stands, and picks the one that scores and is hardest to reach, also allowing for the error it expects in its own aim. It then drives at the exact contact point behind the puck, correcting for the puck's own movement. The three levels differ in reaction time, speed, how many shots it considers, shot power and accuracy.
 
 **Interaction**
 - **Buzz wire contact without colliders.** The wire is a spline. Each frame the nearest point on the wire is moved into the ring's space and tested against the ring as a torus, so the thin wire and the ring touch exactly when they look like they do, without the unstable contacts of colliders on an object moved by the hand.
@@ -44,7 +46,7 @@ Walk around a neon arcade hall and play five full-body machines: basketball, dar
 
 **Structure**
 - One `Hub` scene holds the hall and the XR rig. Each game is its own scene, loaded additively at startup and placed in the hall. `StationPresence` decides when the player is at a game (panel, music, leaving mid-round), and `GameStation` is the shared round flow (intro, countdown, playing, results, best score).
-- Game rules are plain C# classes (`BasketballChallenge`, `DartScoring`, `WhackRules`, `WireRules`, `HockeyPhysics`, `HockeyAI`, `HockeyMatch`) covered by **212 EditMode tests**, together with checks of the scene wiring.
+- Game rules are plain C# classes (`BasketballChallenge`, `DartScoring`, `WhackRules`, `WireRules`, `HockeyPhysics`, `HockeyShots`, `HockeyAI`, `HockeyMatch`) covered by **221 EditMode tests**, together with checks of the scene wiring.
 - A spectator camera gives the recording a wider, smoothed view of what the player sees.
 
 ## Built with
