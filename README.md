@@ -12,7 +12,7 @@ Walk around a neon arcade hall and play five full-body machines: basketball, dar
 |---|---|
 | ![Entering the hall from the welcome screen and walking past the games](docs/media/arcade.gif) | ![Air hockey against the robot](docs/media/airhockey.gif) |
 | ![Whack-a-mole: two hammers, a +1 for each mole hit](docs/media/whack.gif) | ![Buzz wire: guiding the ring along the wire](docs/media/buzzwire.gif) |
-| ![Darts: throwing at the board](docs/media/darts.gif) | ![Basketball: a ball dropping into the hoop](docs/media/basketball.jpg) |
+| ![Darts: throwing at the board](docs/media/darts.gif) | ![Basketball: throwing balls into the hoop, +1 for each basket](docs/media/basketball.gif) |
 
 ---
 
