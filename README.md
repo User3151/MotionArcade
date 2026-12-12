@@ -8,11 +8,32 @@ Walk around a neon arcade hall and play five full-body machines: basketball, dar
 
 ▶ **[Watch the showcase](https://youtu.be/sX35RC-0hFA)**
 
-| | |
-|---|---|
-| ![Entering the hall from the welcome screen and walking past the games](docs/media/arcade.gif) | ![Air hockey against the robot](docs/media/airhockey.gif) |
-| ![Whack-a-mole: two hammers, a +1 for each mole hit](docs/media/whack.gif) | ![Buzz wire: guiding the ring along the wire](docs/media/buzzwire.gif) |
-| ![Darts: throwing at the board](docs/media/darts.gif) | ![Basketball: throwing balls into the hoop, +1 for each basket](docs/media/basketball.gif) |
+<table>
+  <tr>
+    <th width="50%">Basketball</th>
+    <th width="50%">Darts</th>
+  </tr>
+  <tr>
+    <td><img src="docs/media/basketball.gif" alt="Basketball: throwing balls into the hoop, +1 for each basket" width="100%"></td>
+    <td><img src="docs/media/darts.gif" alt="Darts: throwing at the board" width="100%"></td>
+  </tr>
+  <tr>
+    <th>Whack-a-mole</th>
+    <th>Buzz wire</th>
+  </tr>
+  <tr>
+    <td><img src="docs/media/whack.gif" alt="Whack-a-mole: two hammers, a +1 for each mole hit" width="100%"></td>
+    <td><img src="docs/media/buzzwire.gif" alt="Buzz wire: guiding the ring along the wire" width="100%"></td>
+  </tr>
+  <tr>
+    <th>Air hockey</th>
+    <th>The hall</th>
+  </tr>
+  <tr>
+    <td><img src="docs/media/airhockey.gif" alt="Air hockey against the robot" width="100%"></td>
+    <td><img src="docs/media/arcade.gif" alt="Entering the hall from the welcome screen and walking past the games" width="100%"></td>
+  </tr>
+</table>
 
 ---
 
